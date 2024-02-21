@@ -15,7 +15,7 @@ In Exchange Server there is a Send Connector, in this case matching ACS.TONIOLO.
 
 Other SMTP compliant services can be used.
 
-## Configuration
+## Initial Configuration
 
 First you need to configure your Azure Communication Services or SMTP compliant service.
 For Azure Communication Services Email please refer to the official documentation [here](First thing you have to configure ACS as detailed on https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/send-email-smtp/smtp-authentication).
@@ -32,6 +32,19 @@ At this point you need to log on to the Exchange Management Shell and update the
 
 At this point all pre-requisites will be met and the Transport Agent will be able to re-route messages.
 
+## Runtime Configuration
+
+This agent, due to the varying nature of overrides that might be time-dependant or business-dependant, doesn't rely on hard-coded configuration or text-file configuration, which might result into locks if they are getting edited or accessed by other software. As such, the configuration is stored in the Windows Registry under the "Current User", where the user is the Network Service, registry hive.
+
+The "Current User" registry hive has been selected as the Network Service doesn't run as an elevated service, and therefore access to "Local Machine" was prohibited.
+
+For the sake of the sample, if the configuration is missing, the first time the agent executes it will create the registry keys with the following sample values:
+* AgentEnabled = True; controls whether the agent is active and processing email or not
+* DebugEnabled = True; controls whether debug output is written in the Event Log
+* SendersToReroute = "noreply@toniolo.cloud|acs.toniolo.cloud"; this tells the agent to override the routing domain to "acs.toniolo.cloud" for messages sent from "noreply@toniolo.cloud". This is a Multi-String, or a List of String where every line entry correspond to a sender|overrideDomain mapping.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/7a27cffb-62be-4bbb-a961-4411c683bca9)
+
 ## Logging
 
 This Transport Agent implements Event Logging for its operation. This has been chosen at it diminishes the chances of crashing the transport service in scenarios such as when a log file (if logging to text) could be locked by another process (i.e. anti-virus) or not accessible (i.e. missing permissions or non-existing path).
@@ -40,6 +53,8 @@ Event Logs would be recorded in the Application Event Log on the server; the age
 
 If you want to make sure the Transport Agent is capable or logging events under its own, separate, source for a quicker identification of the relevant events, please create the source manually on an elevated PowerShell prompt. This can be done with the following command.
 > New-EventLog -LogName Application -Source DomainReroutingAgent
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/e4df253d-61b9-4d6e-b11a-0175121dd88c)
 
 ## Installation
 
