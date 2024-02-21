@@ -1,0 +1,27 @@
+## Home
+
+This repository shows how to implement various types of Exchange Transport Agents that interacts with the transport pipeline.
+
+Transport Agents can execute at different stages of the Transport Pipeline and, depending on which stage they are called, offer different possibilities.
+Refer to the picture below to understand what are the transport events which could be enriched by your custom code.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/32d81e73-277c-4f2f-8eb9-9430c84a54d3)
+
+## References
+
+For more details on Transport Agents you can refer to the official Microsoft documentation [here](https://learn.microsoft.com/en-us/exchange/client-developer/transport-agents/transport-agent-concepts-in-exchange-2013#transport-events).
+
+For the chronologically order list of events that are triggered, please refer to the official documentation [here](https://learn.microsoft.com/en-us/exchange/mail-flow/transport-agents/transport-agents?view=exchserver-2019#transport-agents-and-smtp-events).
+
+## More details
+
+In this Wiki you'd find for each sample included in the Transport Agent repository a description of what each does.
+
+The sample includes:
+* AutoResponderAgent: Sends an automatic response to emails directed to a mailbox or address that is being deprecated/removed
+* DomainReroutingAgent: Rewrite the routing domain to be a differnt one (can be used to re-route traffic via a specific send connector matching the domain name space)
+* HeaderAgent: Insert a custom header with a custom value in the header of every message that traverse the mail server
+* NDRAgent: Drops Non-Delivery Report (NDR) that contains in the body the word "DELETE"
+* RecipientDomainRewriteAgent: For any message sent to an address whose domain part is "contoso.com", it redirect the message to the same recipient on domain "tailspin.com"
+* SenderDomainRewriteAgent: For any message received from an address whose domain part is "contoso.com", it changes the sending domain and make the message appear from "tailspin.com"
+* TaggingAgent: Redirect a message to somebody+text@domain to somebody@domain, implementing Plus Addressing
