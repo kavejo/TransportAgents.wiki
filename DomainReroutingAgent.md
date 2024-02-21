@@ -1,0 +1,63 @@
+## Description
+
+This sample implements a [RoutingAgent](https://learn.microsoft.com/en-us/previous-versions/office/exchange-server-api/aa564421(v=exchg.150)).
+This code executes when the message has been received from the Transport Front-End, put into the queue and is in the process of being categorized by the Hub Transport service.
+
+## Business Challenge
+
+This agent has been written to intercept messages from specific address and re-route them via a separate [Send Connector](https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/send-connectors?view=exchserver-2019).
+
+The organization had a need to avoid routing messages from mass-mailing domains via the default path (MX record of the recipient) and via Exchange Online, which at this time doesn't support High-Volume Email Traffic. The matching condition here is merely checking the P1 sender (in the SMTP envelope) however more complex matching condition based on any P1 attribute (in the SMTP envelope) or P2 attribute (message properties and headers) could be mixed and matched (i.e. only re-routing messages that contains a specific header).
+
+As such, this Transport Agent intercept messages from a given list of senders, and for messages to external recipients overwrite the routing domain to one for which there is a specific Send Connector; in this case ACS.TONIOLO.CLOUD.
+
+In Exchange Server there is a Send Connector, in this case matching ACS.TONIOLO.CLOUD, configured to use [Azure Communication Services Email](https://learn.microsoft.com/en-us/azure/communication-services/concepts/email/email-overview) as an upstream Smart Host. 
+
+Other SMTP compliant services can be used.
+
+## Configuration
+
+First you need to configure your Azure Communication Services or SMTP compliant service.
+For Azure Communication Services Email please refer to the official documentation [here](First thing you have to configure ACS as detailed on https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/send-email-smtp/smtp-authentication).
+
+Once you've followed the article you shall have your username (in the format AzureCommunicationServicesResourceName|EntraApplicationID|EntraTenantID) and the password (the client secret for the registered application).
+
+You then need you to create a new Send Connector and set smtp.azurecomm.net and the username/password retrieved at the previous step as shown in the following image. Note that the Exchange Admin Centre doesn't allow setting a target port (587, in this case) for the Send Connector.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/54a99cde-2ec2-4f2f-aef5-fceec48a600f)
+
+At this point you need to log on to the Exchange Management Shell and update the newly create Send Connector to use port 587, that is used in Azure Communication Services (and other SMTP-compliant services) for client submission. The image below shows the Get- command to allow viewing all the properties and their configuration; use the [Set-SendConnector](https://learn.microsoft.com/en-us/powershell/module/exchange/set-sendconnector?view=exchange-ps) to modify the "Port" attribute.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/2321f70c-c649-40d4-bd53-e5579abc9e0c)
+
+At this point all pre-requisites will be met and the Transport Agent will be able to re-route messages.
+
+## Logging
+
+This Transport Agent implements Event Logging for its operation. This has been chosen at it diminishes the chances of crashing the transport service in scenarios such as when a log file (if logging to text) could be locked by another process (i.e. anti-virus) or not accessible (i.e. missing permissions or non-existing path).
+
+Event Logs would be recorded in the Application Event Log on the server; the agent would try to register a Source matching its name (DomainReroutingAgent) and, in case that is not possible as only applications running elevated has the privilege to do so, will fall back to logging entries as "Application".
+
+If you want to make sure the Transport Agent is capable or logging events under its own, separate, source for a quicker identification of the relevant events, please create the source manually on an elevated PowerShell prompt. This can be done with the following command.
+> New-EventLog -LogName Application -Source DomainReroutingAgent
+
+## Installation
+
+* Copy the DLL to the server (i.e. F:\Transport Agents\); Make sure the Exchange accounts have access to the folder
+* Install the transport agent
+> Install-TransportAgent -Name DomainReroutingAgent -TransportAgentFactory "TransportAgents.DomainReroutingAgent" -AssemblyPath "F:\Transport Agents\TransportAgents.dll"
+* Enable the chosen Transport Agent
+> Enable-TransportAgent DomainReroutingAgent
+* Exit from Exchange Management Shell
+* Restart the MSExchangeTransport service
+> Restart-Service MSExchangeTransport
+
+## Removal
+
+* Disable the chose agent
+> Disable-TransportAgent DomainReroutingAgent
+* Remove the agent
+> Uninstall-TransportAgent DomainReroutingAgent
+* Exit from Exchange Management Shell
+* Restart the MSExchangeTransport service
+> Restart-Service MSExchangeTransport
