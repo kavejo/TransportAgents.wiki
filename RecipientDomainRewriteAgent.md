@@ -11,6 +11,8 @@ It must be noted that the sample code checks for the recipient domain and not th
 
 The agent would inspect both the P1 (SMTP envelope) and the P2 (Message) and amend the domain as needed, unless the sender belongs to the list of "excludedFromRewrite".
 
+The scenario covered here is complemented by the SenderDomainRewriteAgent.
+
 ## Installation
 
 * Copy the DLL to the server (i.e. F:\Transport Agents\); Make sure the Exchange accounts have access to the folder
