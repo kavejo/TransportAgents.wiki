@@ -13,6 +13,22 @@ The agent would inspect both the P1 (SMTP envelope) and the P2 (Message) and ame
 
 The scenario covered here is complemented by the RecipientDomainRewriteAgent.
 
+## Logging
+
+This Transport Agent implements Event Logging for its operation. This has been chosen at it diminishes the chances of crashing the transport service in scenarios such as when a log file (if logging to text) could be locked by another process (i.e. anti-virus) or not accessible (i.e. missing permissions or non-existing path).
+
+Event Logs would be recorded in the Application Event Log on the server; the agent would try to register a Source matching its name (SenderDomainRewriteAgent), if this is not possible it will try to fall back on the DLL name (TransportAgents) and, in case that is not possible as only applications running elevated has the privilege to do so, will fall back to logging entries as "Application" which should be already present and registered.
+
+If you want to make sure the Transport Agent is capable or logging events under its own, separate, source for a quicker identification of the relevant events, please create the source manually on an elevated PowerShell prompt. 
+
+This can be done with the following command.
+> New-EventLog -LogName Application -Source SenderDomainRewriteAgent
+
+Alternatively, if you want all different agents to log theri events on a single source, you can create the TransportAgents one as follows.
+> New-EventLog -LogName Application -Source TransportAgents
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/e4df253d-61b9-4d6e-b11a-0175121dd88c)
+
 ## Installation
 
 * Copy the DLL to the server (i.e. F:\Transport Agents\); Make sure the Exchange accounts have access to the folder
