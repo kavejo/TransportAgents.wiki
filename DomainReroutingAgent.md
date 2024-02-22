@@ -15,6 +15,8 @@ In Exchange Server there is a Send Connector, in this case matching ACS.TONIOLO.
 
 Other SMTP compliant services can be used.
 
+The agent offers two separate methods, one that handles the Routing Domain override, and another that manages the removal of empty message headers, given services like Azure Communication Services Email might not accept empty message headers.
+
 ## Initial Configuration
 
 First you need to configure your Azure Communication Services or SMTP compliant service.
@@ -39,20 +41,27 @@ This agent, due to the varying nature of overrides that might be time-dependant 
 The "Current User" registry hive has been selected as the Network Service doesn't run as an elevated service, and therefore access to "Local Machine" was prohibited.
 
 For the sake of the sample, if the configuration is missing, the first time the agent executes it will create the registry keys with the following sample values:
-* AgentEnabled = True; controls whether the agent is active and processing email or not
-* DebugEnabled = True; controls whether debug output is written in the Event Log
+* OverrideRoutingDomain-AgentEnabled = True; controls whether the routing domain override portion of the agent is active and processing email
+* OverrideRoutingDomain-DebugEnabled = True; controls whether debug output is written in the Event Log when the outing domain override portion of the agent executes
+* RemoveEmptyHeaders-AgentEnabled = True; controls whether the empty header removal portion of the agent is active and processing email
+* RemoveEmptyHeaders-DebugEnabled = True; controls whether debug output is written in the Event Log when the empty header removal portion of the agent executes
 * SendersToReroute = "noreply@toniolo.cloud|acs.toniolo.cloud"; this tells the agent to override the routing domain to "acs.toniolo.cloud" for messages sent from "noreply@toniolo.cloud". This is a Multi-String, or a List of String where every line entry correspond to a sender|overrideDomain mapping.
 
-![image](https://github.com/kavejo/TransportAgents/assets/12033435/7a27cffb-62be-4bbb-a961-4411c683bca9)
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/11115586-ec70-4f3e-9631-76902371178e)
 
 ## Logging
 
 This Transport Agent implements Event Logging for its operation. This has been chosen at it diminishes the chances of crashing the transport service in scenarios such as when a log file (if logging to text) could be locked by another process (i.e. anti-virus) or not accessible (i.e. missing permissions or non-existing path).
 
-Event Logs would be recorded in the Application Event Log on the server; the agent would try to register a Source matching its name (DomainReroutingAgent) and, in case that is not possible as only applications running elevated has the privilege to do so, will fall back to logging entries as "Application".
+Event Logs would be recorded in the Application Event Log on the server; the agent would try to register a Source matching its name (DomainReroutingAgent), if this is not possible it will try to fall back on the DLL name (TransportAgents) and, in case that is not possible as only applications running elevated has the privilege to do so, will fall back to logging entries as "Application" which should be already present and registered.
 
-If you want to make sure the Transport Agent is capable or logging events under its own, separate, source for a quicker identification of the relevant events, please create the source manually on an elevated PowerShell prompt. This can be done with the following command.
+If you want to make sure the Transport Agent is capable or logging events under its own, separate, source for a quicker identification of the relevant events, please create the source manually on an elevated PowerShell prompt. 
+
+This can be done with the following command.
 > New-EventLog -LogName Application -Source DomainReroutingAgent
+
+Alternatively, if you want all different agents to log theri events on a single source, you can create the TransportAgents one as follows.
+> New-EventLog -LogName Application -Source TransportAgents
 
 ![image](https://github.com/kavejo/TransportAgents/assets/12033435/e4df253d-61b9-4d6e-b11a-0175121dd88c)
 
