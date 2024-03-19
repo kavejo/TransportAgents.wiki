@@ -46,8 +46,9 @@ For the sake of the sample, if the configuration is missing, the first time the 
 * RemoveEmptyHeaders-AgentEnabled = True; controls whether the empty header removal portion of the agent is active and processing email
 * RemoveEmptyHeaders-DebugEnabled = True; controls whether debug output is written in the Event Log when the empty header removal portion of the agent executes
 * SendersToReroute = "noreply@toniolo.cloud|acs.toniolo.cloud"; this tells the agent to override the routing domain to "acs.toniolo.cloud" for messages sent from "noreply@toniolo.cloud". This is a Multi-String, or a List of String where every line entry correspond to a sender|overrideDomain mapping.
+* InternalDomains = "toniolo.cloud","totonibeta.onmicrosoft.com"; this tells the agent to treat messages sent to either "toniolo.cloud" or "totonibeta.onmicrosoft.com" as internal messages and therefore avoid overriding the rotuing domain. This is a Multi-String, or a List of String where every line entry correspond to a internalDomain. Note that the agent will check the domain for an exact match (no wild-card allowed).
 
-![image](https://github.com/kavejo/TransportAgents/assets/12033435/11115586-ec70-4f3e-9631-76902371178e)
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/e91d6b0a-b234-4b00-ae1e-495542b12fb6)
 
 ## Logging
 
