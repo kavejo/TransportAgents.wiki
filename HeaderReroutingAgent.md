@@ -1,0 +1,90 @@
+## Description
+
+This sample implements a [RoutingAgent](https://learn.microsoft.com/en-us/previous-versions/office/exchange-server-api/aa564421(v=exchg.150)).
+This code executes when the message has been received from the Transport Front-End, put into the queue and is in the process of being categorized by the Hub Transport service.
+
+## Business Challenge
+
+This agent has been written to intercept messages that have a specific header set and re-route them via a separate [Send Connector](https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/send-connectors?view=exchserver-2019).
+
+The organization had a need to avoid routing messages from mass-mailing domains via the default path (MX record of the recipient) and via Exchange Online, which at this time doesn't support High-Volume Email Traffic. The matching condition here is checking for the presence of one specific header, "X-HeaderReroutingAgent-Target" which must contain the desired routing domain (i.e. ACS.TONIOLO.CLOUD) that has to match the Send Connector.
+
+In Exchange Server there is a Send Connector, in this case matching ACS.TONIOLO.CLOUD, configured to use [Azure Communication Services Email](https://learn.microsoft.com/en-us/azure/communication-services/concepts/email/email-overview) as an upstream Smart Host. 
+
+Other SMTP compliant services can be used.
+
+The agent offers two separate methods, one that handles the Routing Domain override, and another that manages the removal of empty message headers, given services like Azure Communication Services Email might not accept empty message headers. At this time the triggering condition is the same, so any message for which routing will be overridden, will also get empty headers stripped out.
+
+## Initial Configuration
+
+First you need to configure your Azure Communication Services or SMTP compliant service.
+For Azure Communication Services Email please refer to the official documentation [here](First thing you have to configure ACS as detailed on https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/send-email-smtp/smtp-authentication).
+
+Once you've followed the article you shall have your username (in the format AzureCommunicationServicesResourceName|EntraApplicationID|EntraTenantID) and the password (the client secret for the registered application).
+
+You then need you to create a new Send Connector and set smtp.azurecomm.net and the username/password retrieved at the previous step as shown in the following image. Note that the Exchange Admin Centre doesn't allow setting a target port (587, in this case) for the Send Connector.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/54a99cde-2ec2-4f2f-aef5-fceec48a600f)
+
+At this point you need to log on to the Exchange Management Shell and update the newly create Send Connector to use port 587, that is used in Azure Communication Services (and other SMTP-compliant services) for client submission. The image below shows the Get- command to allow viewing all the properties and their configuration; use the [Set-SendConnector](https://learn.microsoft.com/en-us/powershell/module/exchange/set-sendconnector?view=exchange-ps) to modify the "Port" attribute.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/2321f70c-c649-40d4-bd53-e5579abc9e0c)
+
+Now all pre-requisites will be met and the Transport Agent will be able to re-route messages.
+
+## Runtime Configuration
+
+There are at this point multiple ways to make the agent trigger, as it just requires the header to be set with appropriate value. This can be done directly at origin (i.e. on the business applications that generates the message) or for a greater flexibility this can be done with Transport Rules.
+
+Transport Rules offers the ability to trigger on multiple conditions, can be mutually exclusive, allows for exceptions and cater for consecutive processing and overlap, allowing for the most flexibly.
+
+The example below shows how to redirect messages from NoReply@Toniolo.cloud.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/79abdbd7-8d77-400d-9cfc-ca8443cac154)
+
+It is possible to target different routing domains based on different conditions, therefore allowing to trigger separate Azure Communication Services Email (or compliant services).
+
+## Important Note
+
+As the Transport Rules executes as part of the Transport Pipeline, the priority of agents can be changed.
+It is imperative, for the correct execution of this process, that the "Transport Rule Agent" executes before the custom one.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/d01e5dcf-5bd7-4df2-8ae6-73fadfbc5e15)
+
+
+## Logging
+
+This Transport Agent implements Event Logging for its operation. This has been chosen at it diminishes the chances of crashing the transport service in scenarios such as when a log file (if logging to text) could be locked by another process (i.e. anti-virus) or not accessible (i.e. missing permissions or non-existing path).
+
+Event Logs would be recorded in the Application Event Log on the server; the agent would try to register a Source matching its name (HeaderReroutingAgent), if this is not possible it will try to fall back on the DLL name (TransportAgents) and, in case that is not possible as only applications running elevated has the privilege to do so, will fall back to logging entries as "Application" which should be already present and registered.
+
+If you want to make sure the Transport Agent is capable or logging events under its own, separate, source for a quicker identification of the relevant events, please create the source manually on an elevated PowerShell prompt. 
+
+This can be done with the following command.
+> New-EventLog -LogName Application -Source HeaderReroutingAgent
+
+Alternatively, if you want all different agents to log their events on a single source, you can create the TransportAgents one as follows.
+> New-EventLog -LogName Application -Source TransportAgents
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/e4df253d-61b9-4d6e-b11a-0175121dd88c)
+
+## Installation
+
+* Copy the DLL to the server (i.e. F:\Transport Agents\); Make sure the Exchange accounts have access to the folder
+* Install the transport agent
+> Install-TransportAgent -Name HeaderReroutingAgent -TransportAgentFactory "TransportAgents.HeaderReroutingAgent" -AssemblyPath "F:\Transport Agents\TransportAgents.dll"
+* Enable the chosen Transport Agent
+> Enable-TransportAgent HeaderReroutingAgent
+* Exit from Exchange Management Shell
+* Restart the MSExchangeTransport service
+> Restart-Service MSExchangeTransport
+
+## Removal
+
+* Disable the chose agent
+> Disable-TransportAgent HeaderReroutingAgent
+* Remove the agent
+> Uninstall-TransportAgent HeaderReroutingAgent
+* Exit from Exchange Management Shell
+* Restart the MSExchangeTransport service
+> Restart-Service MSExchangeTransport
