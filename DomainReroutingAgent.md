@@ -85,7 +85,7 @@ Alternatively, if you want all different agents to log theri events on a single 
 
 ## Removal
 
-* Disable the chose agent
+* Disable the agent
 > Disable-TransportAgent DomainReroutingAgent
 * Remove the agent
 > Uninstall-TransportAgent DomainReroutingAgent
