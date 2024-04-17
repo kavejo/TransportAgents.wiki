@@ -50,6 +50,28 @@ The example below shows how to redirect messages from NoReply@Toniolo.cloud.
 
 It is possible to target different routing domains based on different conditions, therefore allowing to trigger separate Azure Communication Services Email (or compliant services).
 
+## Cloud Interoperability in Hybrid Scenarios
+
+In Hybrid deployments this Transport Agent can be used in conjunction to [Conditional mail routing in Exchange Online](https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/use-connectors-to-configure-mail-flow/conditional-mail-routing) or [Centralized Mail Transport](https://learn.microsoft.com/en-us/exchange/transport-routing#route-internet-bound-messages-from-exchange-online-through-your-on-premises-organization-centralized-mail-transport-enabled). In such case messages that match a certain criteria can be sent from Exchange On-Line to Exchange On-Premises for further processing, and the Transport Agent can override the egress path to leverage SMTP compliant services such as Azure Communication Services Email.
+
+For this example, a new test account with SMTP Address Cloud_NoReply@Toniolo.cloud has been created in Exchange Online, this just to simplify testing as messages can be submitted via OWA.
+
+For the example, the header X-HeaderReroutingAgent-Target is set via Transport Rule and the same Transpor Rule also redirect the message via a newly created, custom, Outbound Connector.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/02ec10c6-c10c-4022-9227-2352ba8a439f)
+
+The Outbound Connector is set to use the On-Premises Exchange Server as a smart-host and to use TLS validation.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/7c1ea0df-68e5-4635-a201-c21684e023e4)
+
+At this stage, when Exchange On-Premises receives the message, the Transport Agent detects the presence of the header and overrides the routing domain to the value in the header (in this case ACS.TONIOLO.CLOUD). As described in the [Initial Configuration](https://github.com/kavejo/TransportAgents/wiki/HeaderReroutingAgent#initial-configuration) this domain is associated to a specific Send Connector that uses ACS as upstream smart-host.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/7f4505cc-6d01-4d90-9e73-0d484645befd)
+
+In this way, in Hybrid Deployments, it is possible to seamlessly redirect messages to Azure Communication Services regardless of their origin (Cloud or On-prem) and irrespective to how the line-of-business application sends the message (GRAPH API, EWS, Outlook, SMTP, etc.). 
+
+This approach also has the added benefit of allowing messages to be evaluated against Data-Loss Prevention Policies that might exist.
+
 ## Important Note
 
 As the Transport Rules executes as part of the Transport Pipeline, the priority of agents can be changed.
