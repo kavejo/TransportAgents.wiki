@@ -66,7 +66,7 @@ The Outbound Connector is set to use the On-Premises Exchange Server as a smart-
 
 At this stage, when Exchange On-Premises receives the message, the Transport Agent detects the presence of the header and overrides the routing domain to the value in the header (in this case ACS.TONIOLO.CLOUD). As described in the [Initial Configuration](https://github.com/kavejo/TransportAgents/wiki/HeaderReroutingAgent#initial-configuration) this domain is associated to a specific Send Connector that uses ACS as upstream smart-host.
 
-![image](https://github.com/kavejo/TransportAgents/assets/12033435/7f4505cc-6d01-4d90-9e73-0d484645befd)
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/653c78e4-5a14-40f6-bdde-db385ff57315)
 
 In this way, in Hybrid Deployments, it is possible to seamlessly redirect messages to Azure Communication Services regardless of their origin (Cloud or On-prem) and irrespective to how the line-of-business application sends the message (GRAPH API, EWS, Outlook, SMTP, etc.). 
 
