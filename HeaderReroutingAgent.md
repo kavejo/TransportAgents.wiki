@@ -77,8 +77,7 @@ This approach also has the added benefit of allowing messages to be evaluated ag
 As the Transport Rules executes as part of the Transport Pipeline, the priority of agents can be changed.
 It is imperative, for the correct execution of this process, that the "Transport Rule Agent" executes before the custom one.
 
-![image](https://github.com/kavejo/TransportAgents/assets/12033435/d01e5dcf-5bd7-4df2-8ae6-73fadfbc5e15)
-
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/13ebaead-37a8-4269-8c67-b9ec47ce9a4d)
 
 ## Logging
 
@@ -94,7 +93,7 @@ This can be done with the following command.
 Alternatively, if you want all different agents to log their events on a single source, you can create the TransportAgents one as follows.
 > New-EventLog -LogName Application -Source TransportAgents
 
-![image](https://github.com/kavejo/TransportAgents/assets/12033435/e4df253d-61b9-4d6e-b11a-0175121dd88c)
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/51c07163-be69-4157-b4e9-cda36b456ab0)
 
 ## Installation
 
