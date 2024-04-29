@@ -7,6 +7,12 @@ Refer to the picture below to understand what are the transport events which cou
 
 ![image](https://github.com/kavejo/TransportAgents/assets/12033435/32d81e73-277c-4f2f-8eb9-9430c84a54d3)
 
+## Disclaimer
+
+This code is sample code. This sample is provided "as is" without warranty of any kind.
+
+Microsoft and myself further disclaims all implied warranties including without limitation any implied warranties of merchantability or of fitness for a particular purpose. The entire risk arising out of the use or performance of the samples remains with you. In no event shall myself, Microsoft or its suppliers be liable for any damages whatsoever (including, without limitation, damages for loss of business profits, business interruption, loss of business information, or other pecuniary loss) arising out of the use of or inability to use the samples, even if Microsoft has been advised of the possibility of such damages.
+
 ## References
 
 For more details on Transport Agents you can refer to the official Microsoft documentation [here](https://learn.microsoft.com/en-us/exchange/client-developer/transport-agents/transport-agent-concepts-in-exchange-2013#transport-events).
