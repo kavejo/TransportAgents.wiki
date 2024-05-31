@@ -79,6 +79,23 @@ It is imperative, for the correct execution of this process, that the "Transport
 
 ![image](https://github.com/kavejo/TransportAgents/assets/12033435/13ebaead-37a8-4269-8c67-b9ec47ce9a4d)
 
+## P1 and P2 Sender Mismatch
+
+Considering a scenario where the P1 Sender (envelope) might different from the P2 Sender (message), a ne control header has been implemented.
+This transport agent offers the capability to remediate the P1 Sender (to be set to the P2 value) or the P2 Sender (to be set to the P1 value), addressing effectively the mismatch and ensuring the two match.
+
+This can be achieved by ensuring that the message contains the "X-HeaderReroutingAgent-P1P2MismatchAction" header and this has any of the following case-insensitive values:
+* "UseP1"; overrides the P2 Sender (message) with the value set on P1 (envelope)
+* "UseP2"; overrides the P1 Sender (envelope) with the value set on P2 (message)
+* "None"; takes no action, similarly to when the "X-HeaderReroutingAgent-P1P2MismatchAction" is missing.
+
+This becomes prominently useful when the Transport Agent has to reroute messages to a SMTP-compatible services (such as Azure Communication Services Email) which validates the sender validity based on P1 (message envelope, the value of the MAIL FROM SMTP verb). 
+Often times line of business applications, such as alerting and moniutoring systems, might be omitting the P1 Sender altogether, or might have a value such as application@localhostname or application@localdomain with even non-routable domains and for which bulk-mail services would fail validation.
+
+Very similarly to what described in the earlier paragraph, even this header can be set directly in the client application (if supported by the application) or stamped by a Transport Rule. An example of rule follows:
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/4cc090c2-cca4-4e78-96f3-6a86f4b075c1)
+
 ## Logging
 
 This Transport Agent implements Event Logging for its operation. This has been chosen at it diminishes the chances of crashing the transport service in scenarios such as when a log file (if logging to text) could be locked by another process (i.e. anti-virus) or not accessible (i.e. missing permissions or non-existing path).
