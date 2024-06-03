@@ -81,8 +81,8 @@ It is imperative, for the correct execution of this process, that the "Transport
 
 ## P1 and P2 Sender Mismatch
 
-Considering a scenario where the P1 Sender (envelope) might different from the P2 Sender (message), a ne control header has been implemented.
-This transport agent offers the capability to remediate the P1 Sender (to be set to the P2 value) or the P2 Sender (to be set to the P1 value), addressing effectively the mismatch and ensuring the two match.
+Considering a scenario where the P1 Sender (envelope) might different from the P2 Sender (message), a new control header has been implemented.
+This transport agent offers the capability to remediate the P1 Sender (to be set to the P2 value) or the P2 Sender (to be set to the P1 value), addressing effectively the mismatch and ensuring the two are aligned.
 
 This can be achieved by ensuring that the message contains the "X-HeaderReroutingAgent-P1P2MismatchAction" header and this has any of the following case-insensitive values:
 * "UseP1"; overrides the P2 Sender (message) with the value set on P1 (envelope)
@@ -95,6 +95,16 @@ Often times line of business applications, such as alerting and moniutoring syst
 Very similarly to what described in the earlier paragraph, even this header can be set directly in the client application (if supported by the application) or stamped by a Transport Rule. An example of rule follows:
 
 ![image](https://github.com/kavejo/TransportAgents/assets/12033435/4cc090c2-cca4-4e78-96f3-6a86f4b075c1)
+
+## Forcing P1 Sender to a custom value
+
+Having faced a scenario where the P1 Sender was not set at all, or where it was not possible to set the P1 Sender to the desired value as a consequence of lack of customization on the service/application sending the messages, a new control header has been implemented.
+
+If the header "X-HeaderReroutingAgent-ForceP1" is present, and its value is set to a valid SMTP Address, the Transport Agent will override the P1 Sender to the value provided via the header. This works both in scenarios where the original sender is set to an invalid value or when the original sender is missing.
+
+As depicted for the earlier scenarios, this header can be set directly in the source system (i.e. Line of Business Application) or can be set, for convenience, via Transport Rules. An example follows.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/bf0201b1-e1ab-44ae-9cdd-e5e63eca47c4)
 
 ## Logging
 
