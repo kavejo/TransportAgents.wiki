@@ -122,6 +122,21 @@ Alternatively, if you want all different agents to log their events on a single 
 
 ![image](https://github.com/kavejo/TransportAgents/assets/12033435/51c07163-be69-4157-b4e9-cda36b456ab0)
 
+By default this Transport Agent has debug logging disabled. Verbose/Debug log can be abled by inserting a the necessary key in the Windows Registry. As Exchange Transport runs as Network Service, the registry hive and key have to be created under HKEY_USERS\S-1-5-20.
+
+The Registry Path that the Agent checks is the following:
+> HKEY_USERS\S-1-5-20\Software\TransportAgents\HeaderReroutingAgent
+
+The key that controls the behaviour is instead:
+> DebugEnabled
+
+If the path or key are missing, Debug logging is disabled, and the Transport Agent will only log Warnings and Errors. Likewise if the key is misconfigured (i.e. has a value which is neither True nor False), logging will remain disabled. Only when the value is set to "True" debug logging will be enabled and all the information will be logged.
+
+Example of the registry configuration follows.
+
+![image](https://github.com/kavejo/TransportAgents/assets/12033435/7185ac72-d63b-4cfd-9c10-42ac109975ce)
+
+
 ## Installation
 
 * Copy the DLL to the server (i.e. F:\Transport Agents\); Make sure the Exchange accounts have access to the folder
