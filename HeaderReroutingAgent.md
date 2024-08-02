@@ -7,13 +7,17 @@ This code executes when the message has been received from the Transport Front-E
 
 This agent has been written to intercept messages that have a specific header set and re-route them via a separate [Send Connector](https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/send-connectors?view=exchserver-2019).
 
-The organization had a need to avoid routing messages from mass-mailing domains via the default path (MX record of the recipient) and via Exchange Online, which at this time doesn't support High-Volume Email Traffic. The matching condition here is checking for the presence of one specific header, "X-HeaderReroutingAgent-Target" which must contain the desired routing domain (i.e. ACS.TONIOLO.CLOUD) that has to match the Send Connector.
+The organization had a need to avoid routing messages from mass-mailing domains via the default path (MX record of the recipient) and via Exchange Online, which at this time doesn't support _outbound_ High-Volume Email Traffic. The matching condition here is checking for the presence of one specific header, "X-HeaderReroutingAgent-Target" which must contain the desired routing domain (i.e. ACS.TONIOLO.CLOUD) that has to match the Send Connector.
 
 In Exchange Server there is a Send Connector, in this case matching ACS.TONIOLO.CLOUD, configured to use [Azure Communication Services Email](https://learn.microsoft.com/en-us/azure/communication-services/concepts/email/email-overview) as an upstream Smart Host. 
 
 Other SMTP compliant services can be used.
 
+It must be noted that for intra-organization messages, this Transport Agent can be used to route messages to [Office 365 HVE](https://learn.microsoft.com/en-us/Exchange/mail-flow-best-practices/high-volume-mails-m365), which allows internal mass mailing.
+
 The agent offers two separate methods, one that handles the Routing Domain override, and another that manages the removal of empty message headers, given services like Azure Communication Services Email might not accept empty message headers. At this time the triggering condition is the same, so any message for which routing will be overridden, will also get empty headers stripped out.
+
+This means the agent implements Conditional Routing capabilities in Exchange Server, thus allowing to separate traffic between different ACS or HVE services, targeting different subscriptions or tenants.
 
 ## Important note about capabilities
 
@@ -21,20 +25,37 @@ It must be noted that this Transport Agent is capable of intercepting messages r
 
 This, as such, can provide way to leverage specific egress or mass-mailing services, like Azure Communication Services, even from applications that cannot directly interact with it or that are not natively compatible, and transparently for the application owners and developers.
 
-## Initial Configuration
+## Initial Configuration for ACS
 
 First you need to configure your Azure Communication Services or SMTP compliant service.
-For Azure Communication Services Email please refer to the official documentation [here](First thing you have to configure ACS as detailed on https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/send-email-smtp/smtp-authentication).
+For Azure Communication Services Email please refer to the official documentation [here](https://learn.microsoft.com/en-us/azure/communication-services/quickstarts/email/send-email-smtp/smtp-authentication).
 
 Once you've followed the article you shall have your username (in the format AzureCommunicationServicesResourceName|EntraApplicationID|EntraTenantID) and the password (the client secret for the registered application).
 
-You then need you to create a new Send Connector and set smtp.azurecomm.net and the username/password retrieved at the previous step as shown in the following image. Note that the Exchange Admin Centre doesn't allow setting a target port (587, in this case) for the Send Connector.
+You then need you to create a new Send Connector and set smtp.azurecomm.net and the username/password retrieved at the previous step as shown in the following image. Note that the Exchange Admin Centre doesn't allow setting a target port (587, in this case) for the Send Connector. _ACS however work also with port 25, therefore you can skip updating the port to 587._
 
 ![image](https://github.com/kavejo/TransportAgents/assets/12033435/54a99cde-2ec2-4f2f-aef5-fceec48a600f)
 
 At this point you need to log on to the Exchange Management Shell and update the newly create Send Connector to use port 587, that is used in Azure Communication Services (and other SMTP-compliant services) for client submission. The image below shows the Get- command to allow viewing all the properties and their configuration; use the [Set-SendConnector](https://learn.microsoft.com/en-us/powershell/module/exchange/set-sendconnector?view=exchange-ps) to modify the "Port" attribute.
 
 ![image](https://github.com/kavejo/TransportAgents/assets/12033435/2321f70c-c649-40d4-bd53-e5579abc9e0c)
+
+Now all pre-requisites will be met and the Transport Agent will be able to re-route messages.
+
+## Initial Configuration for HVE
+
+First you need to configure your High Volume Email service in the Office 365 Admin Center.
+Please refer to the official documentation [here](https://learn.microsoft.com/en-us/Exchange/mail-flow-best-practices/high-volume-mails-m365).
+
+Once you've followed the article you shall have your username and the password associated to the email address of choice.
+
+You then need you to create a new Send Connector and set smtp-hve.office365.com and the username/password retrieved at the previous step as shown in the following image. Note that the Exchange Admin Centre doesn't allow setting a target port (587, in this case) for the Send Connector. _For HVE you have to mandatorily perform this step as port 587 must be used._
+
+![image](https://github.com/user-attachments/assets/6e5628f0-7483-48ef-b485-d1e449ff82aa)
+
+At this point you need to log on to the Exchange Management Shell and update the newly create Send Connector to use port 587, that is used in HVE (and other SMTP-compliant services) for client submission. The image below shows the Get- command to allow viewing all the properties and their configuration; use the [Set-SendConnector](https://learn.microsoft.com/en-us/powershell/module/exchange/set-sendconnector?view=exchange-ps) to modify the "Port" attribute.
+
+![image](https://github.com/user-attachments/assets/a79e1bc4-bf4b-4d5d-aaeb-ec48a7a97ce5)
 
 Now all pre-requisites will be met and the Transport Agent will be able to re-route messages.
 
