@@ -71,6 +71,14 @@ The example below shows how to redirect messages from NoReply@Toniolo.cloud.
 
 It is possible to target different routing domains based on different conditions, therefore allowing to trigger separate Azure Communication Services Email (or compliant services).
 
+## Important Note when rinning on Edge Servers
+
+Microsoft Exchange Servers performing the Edge role don't have the same capabilities of Mailbox servers. Specifically, it is not possible to create rules that use the "From" (The sender is) condition, and the only option is to rely either on the FromAddressContainsWords or the FromAddressMatchesPatterns attributes to scope the Transport Rule.
+
+You want to use the **FromAddressContainsWords** condition when you want to match a substring. For example, if you set the condition to match "noreply@toniolo.cloud", this will also match "test-noreply@toniolo.cloud", "123noreply@toniolo.cloud", and "string.noreply@toniolo.cloud". You want to be careful and evaluate your existing traffic prior to using this condition, as otherwise the rule might catch unwanted senders.
+
+On the other hand, **FromAddressMatchesPatterns** is RegEx based and therefore offers more flexibility for pattern matching. With this you can replicate the "From" preficate by prepending the string to be matched with "^" and terminating the string with "$". This will allow you to scope the rule tightly and match exact addresses. For example, if you set the matching string to "**^**noreply@toniolo.cloud**$**", then only this one address will be matched. 
+
 ## Cloud Interoperability in Hybrid Scenarios
 
 In Hybrid deployments this Transport Agent can be used in conjunction to [Conditional mail routing in Exchange Online](https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/use-connectors-to-configure-mail-flow/conditional-mail-routing) or [Centralized Mail Transport](https://learn.microsoft.com/en-us/exchange/transport-routing#route-internet-bound-messages-from-exchange-online-through-your-on-premises-organization-centralized-mail-transport-enabled). In such case messages that match a certain criteria can be sent from Exchange On-Line to Exchange On-Premises for further processing, and the Transport Agent can override the egress path to leverage SMTP compliant services such as Azure Communication Services Email.
