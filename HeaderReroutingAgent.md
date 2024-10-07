@@ -25,6 +25,14 @@ It must be noted that this Transport Agent is capable of intercepting messages r
 
 This, as such, can provide way to leverage specific egress or mass-mailing services, like Azure Communication Services, even from applications that cannot directly interact with it or that are not natively compatible, and transparently for the application owners and developers.
 
+## Corner cases to be mindful of
+
+Please take into consideration that the agent does not process messages even if the header is set if:
+* The message is a Non-Delivery Report or a Delivery Status Notification, or if it's a System Message
+* The agent will not process messages that had been already processed, this is done to prevent mail loops
+
+This apply to all the capabilities of the Transport Agent (routing override, P1/P2 update, header removal).
+
 ## Initial Configuration for ACS
 
 First you need to configure your Azure Communication Services or SMTP compliant service.
@@ -156,10 +164,22 @@ By default this Transport Agent has debug logging disabled. Verbose/Debug log ca
 The Registry Path that the Agent checks is the following:
 > HKEY_USERS\S-1-5-20\Software\TransportAgents\HeaderReroutingAgent
 
-The key that controls the behaviour is instead:
-> DebugEnabled
+The key(s) that controls the behaviour is instead:
+> DebugEnabled<br>
+> DebugEnabled-OverrideRoutingDomain<br>
+> DebugEnabled-OverrideSenderAddress<br>
+> DebugEnabled-RemoveAllHeaders
 
-If the path or key are missing, Debug logging is disabled, and the Transport Agent will only log Warnings and Errors. Likewise if the key is misconfigured (i.e. has a value which is neither True nor False), logging will remain disabled. Only when the value is set to "True" debug logging will be enabled and all the information will be logged.
+If the path or key(s) are missing, Debug logging is disabled, and the Transport Agent will only log Warnings and Errors. Likewise if the keys are misconfigured (i.e. have a value which is neither True nor False), logging will remain disabled. Only when the value is set to "True" debug logging will be enabled and all the information will be logged.
+
+**Note:** Please note that the ability of leverage per-method logging is available only if DebugEnabled is either False or not set. DebugEnabled overrides any per-method logging preference and therefore will enable verbose logging across the whole Transport Agent.
+
+For example:
+> DebugEnabled == false && DebugEnabled-OverrideRoutingDomain == true: logging is enabled only on OverrideRoutingDomain<br>
+> DebugEnabled == null &&  DebugEnabled-OverrideSenderAddress == true: logging is enabled only on DebugEnabled-OverrideSenderAddress<br>
+> DebugEnabled == true: logging is enabled across all methods<br>
+> DebugEnabled == true && DebugEnabled-OverrideRoutingDomain == false: logging is enabled across all methods<br>
+> DebugEnabled == false: logging is disabled
 
 Example of the registry configuration follows.
 
